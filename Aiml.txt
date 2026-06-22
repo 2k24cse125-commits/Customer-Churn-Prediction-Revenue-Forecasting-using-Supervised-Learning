@@ -1,0 +1,270 @@
+# =========================================================
+# LOAD DATASET
+# =========================================================
+
+print("Current Working Directory:")
+print(os.getcwd())                      # Display current file location
+
+df = pd.read_csv(
+    "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+)                                       # Load Telco customer churn dataset
+
+print(df.head())                        # Show first 5 records
+print(df.info())                        # Show dataset structure
+
+# =========================================================
+# DATA CLEANING
+# =========================================================
+
+df["TotalCharges"] = pd.to_numeric(
+    df["TotalCharges"],
+    errors="coerce"
+)                                       # Convert string to numeric
+
+df["TotalCharges"].fillna(
+    df["TotalCharges"].median(),
+    inplace=True
+)                                       # Replace missing values
+
+df.drop(
+    "customerID",
+    axis=1,
+    inplace=True
+)                                       # Remove customer identifier
+
+# =========================================================
+# CHURN DISTRIBUTION
+# =========================================================
+
+sns.countplot(
+    x="Churn",
+    data=df
+)                                       # Visualize churned vs retained customers
+
+# =========================================================
+# CORRELATION HEATMAP
+# =========================================================
+
+sns.heatmap(
+    df[numerical_cols].corr(),
+    annot=True,
+    cmap="coolwarm"
+)                                       # Show feature correlations
+
+# =========================================================
+# HISTOGRAMS
+# =========================================================
+
+df[numerical_cols].hist(
+    figsize=(12,5),
+    bins=20
+)                                       # Distribution of numeric features
+
+# =========================================================
+# BOXPLOTS
+# =========================================================
+
+sns.boxplot(x=df[col])                  # Detect outliers visually
+
+# =========================================================
+# BIVARIATE ANALYSIS
+# =========================================================
+
+sns.countplot(
+    x=feature,
+    hue="Churn",
+    data=df
+)                                       # Relationship between feature and churn
+
+# =========================================================
+# OUTLIER TREATMENT
+# =========================================================
+
+Q1 = df[col].quantile(0.25)             # First quartile
+Q3 = df[col].quantile(0.75)             # Third quartile
+IQR = Q3 - Q1                           # Interquartile range
+
+lower = Q1 - 1.5 * IQR                  # Lower limit
+upper = Q3 + 1.5 * IQR                  # Upper limit
+
+# =========================================================
+# FEATURE ENGINEERING
+# =========================================================
+
+df["AvgMonthlySpend"] = (
+    df["TotalCharges"] /
+    (df["tenure"] + 1)
+)                                       # Average monthly spending
+
+df["ServiceCount"] = (
+    df[service_cols] == "Yes"
+).sum(axis=1)                           # Number of active services
+
+df["ContractValue"] = (
+    df["MonthlyCharges"] *
+    df["tenure"]
+)                                       # Estimated contract value
+
+# =========================================================
+# ENCODING
+# =========================================================
+
+LabelEncoder()                          # Convert binary categories to numbers
+
+pd.get_dummies()                        # One-hot encode multi-category fields
+
+# =========================================================
+# FEATURE SCALING
+# =========================================================
+
+StandardScaler()                        # Standardize features
+
+MinMaxScaler()                          # Normalize features between 0 and 1
+
+# =========================================================
+# FEATURE SELECTION
+# =========================================================
+
+RFE(
+    estimator=lr,
+    n_features_to_select=10
+)                                       # Select best 10 features
+
+mutual_info_classif(
+    X,
+    y
+)                                       # Calculate feature importance
+
+# =========================================================
+# DATA SPLITTING
+# =========================================================
+
+train_test_split(
+    X_scaled,
+    y,
+    test_size=0.30
+)                                       # Create training and testing sets
+
+# =========================================================
+# CLASS IMBALANCE HANDLING
+# =========================================================
+
+SMOTE(
+    random_state=42
+)                                       # Generate synthetic minority samples
+
+# =========================================================
+# CLASSIFICATION MODELS
+# =========================================================
+
+LogisticRegression()                    # Linear classification model
+
+DecisionTreeClassifier()                # Tree-based classifier
+
+RandomForestClassifier()                # Ensemble learning model
+
+SVC(probability=True)                   # Support Vector Machine
+
+KNeighborsClassifier()                  # K-Nearest Neighbor classifier
+
+# =========================================================
+# HYPERPARAMETER TUNING
+# =========================================================
+
+GridSearchCV(
+    RandomForestClassifier(),
+    param_grid_rf,
+    cv=3
+)                                       # Find best RF parameters
+
+# =========================================================
+# MODEL EVALUATION
+# =========================================================
+
+accuracy_score()                        # Overall prediction accuracy
+
+precision_score()                       # Correct positive predictions
+
+recall_score()                          # Ability to detect churn
+
+f1_score()                              # Balance of precision & recall
+
+roc_auc_score()                         # Area under ROC curve
+
+confusion_matrix()                      # Prediction comparison table
+
+classification_report()                 # Complete performance report
+
+roc_curve()                             # ROC graph data
+
+# =========================================================
+# FEATURE IMPORTANCE
+# =========================================================
+
+best_rf.feature_importances_            # Rank feature importance
+
+# =========================================================
+# REGRESSION TASK
+# =========================================================
+
+y_reg = df["MonthlyCharges"]            # Target variable for forecasting
+
+X_reg = df.drop(
+    "MonthlyCharges",
+    axis=1
+)                                       # Predictor variables
+
+# =========================================================
+# REGRESSION MODELS
+# =========================================================
+
+LinearRegression()                      # Basic regression model
+
+Ridge()                                 # L2 regularization
+
+Lasso()                                 # L1 regularization
+
+ElasticNet()                            # Combination of Ridge & Lasso
+
+DecisionTreeRegressor()                 # Tree regression model
+
+RandomForestRegressor()                 # Ensemble regression model
+
+SVR()                                   # Support Vector Regression
+
+# =========================================================
+# REGRESSION METRICS
+# =========================================================
+
+mean_absolute_error()                   # Average prediction error
+
+mean_squared_error()                    # Squared error
+
+r2_score()                              # Model fit score
+
+# =========================================================
+# MODEL INTERPRETATION
+# =========================================================
+
+shap.summary_plot()                     # Explain feature impact on prediction
+
+partial_dependence()                    # Analyze feature influence
+
+# =========================================================
+# MODEL SAVING
+# =========================================================
+
+joblib.dump(
+    best_rf,
+    "best_classifier.pkl"
+)                                       # Save churn prediction model
+
+joblib.dump(
+    best_regressor,
+    "best_regressor.pkl"
+)                                       # Save revenue forecasting model
+
+joblib.dump(
+    standard_scaler,
+    "scaler.pkl"
+)                                       # Save preprocessing scaler
